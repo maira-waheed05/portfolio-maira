@@ -1,24 +1,27 @@
 import React from "react";
-import emailjs from '@emailjs/browser';
-import { useRef } from 'react';
+
 const Contact = () => {
-  const form = useRef();
+ const onSubmit = async (event) => {
+    event.preventDefault();
+    const formData = new FormData(event.target);
 
-  const sendEmail = (e) => {
-    e.preventDefault();
+    formData.append("access_key", "0c1623a3-2643-409f-9cfb-76ddb866b5a7");
 
-    emailjs
-      .sendForm('service_flo4lip', 'template_6wa15ws', form.current, {
-        publicKey: 'zEBX-yB2DJCQGRiTM',
-      })
-      .then(
-        () => {
-          alert('Message sent successfully!');
-        },
-        (error) => {
-          alert(error.text);
-        },
-      );
+    const object = Object.fromEntries(formData);
+    const json = JSON.stringify(object);
+
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json"
+      },
+      body: json
+    }).then((res) => res.json());
+
+    if (res.success) {
+      alert(res.message)
+    }
   };
   return (
     <>
@@ -26,7 +29,7 @@ const Contact = () => {
         <h1 className="text-3xl font-bold mb-5">Contac Me</h1>
         <span>Please fill out the form below to contact me</span>
         <div className="flex flex-col items-center justify-center mt-10">
-          <form ref={form} onSubmit={sendEmail} className="w-96 bg-slate-200 px-8 py-6 rounded-xl">
+          <form  onSubmit={onSubmit} className="w-96 bg-slate-200 px-8 py-6 rounded-xl">
             <h1 className="font-semibold text-xl mb-4">Send Your Message</h1>
             <div className="flex flex-col mb-4">
               <label className="block text-gray-700">FullName</label>
